@@ -67,6 +67,16 @@ PRE_PARSED_PAPERS = {
 }
 
 
+# gov.cn 搜索接口的 CDN 会拒绝 requests 默认 User-Agent，需要携带常见浏览器 User-Agent
+REQUEST_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/131.0.0.0 Safari/537.36"
+    ),
+}
+
+
 def _raise_for_status_200(resp: requests.Response):
     resp.raise_for_status()
     if resp.status_code != 200:
@@ -92,6 +102,7 @@ def _get_paper_urls(year: int) -> Iterator[str]:
                 "filetype": "通知",
                 "sort": "pubtime",
             },
+            headers=REQUEST_HEADERS,
         )
         _raise_for_status_200(resp)
         data = resp.json()
@@ -138,7 +149,7 @@ def get_paper(url: str) -> str:
         str: Extracted paper text.
     """
 
-    response = requests.get(url)
+    response = requests.get(url, headers=REQUEST_HEADERS)
     _raise_for_status_200(response)
     response.encoding = "utf-8"
     soup = bs4.BeautifulSoup(response.text, features="html.parser")
